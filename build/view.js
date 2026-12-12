@@ -81,7 +81,8 @@
 		}
 
 		var block = section.id || '';
-		var count = parseInt( section.getAttribute( 'data-count' ) || '4', 10 ) || 4;
+		var count   = parseInt( section.getAttribute( 'data-count' ) || '4', 10 ) || 4;
+		var spacing = section.getAttribute( 'data-spacing' ) || '16';
 
 		nav.addEventListener( 'click', function ( e ) {
 			var chip = e.target.closest( '.wdcs__child' );
@@ -92,6 +93,11 @@
 			var cat = chip.getAttribute( 'data-category' );
 			if ( ! cat ) {
 				return; // no id -> let the link work normally.
+			}
+
+			// Ctrl/Cmd/Shift/Alt or non-primary clicks keep the browser's own link behavior.
+			if ( e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) {
+				return;
 			}
 
 			e.preventDefault();
@@ -111,9 +117,12 @@
 			grid.setAttribute( 'aria-busy', 'true' );
 			grid.classList.add( 'wdcs--loading' );
 
-			var url = ROOT + 'wdcs/v1/products?category=' + encodeURIComponent( cat ) +
+			// Plain permalinks give a root like "/?rest_route=/", which already has a query string.
+			var sep = ROOT.indexOf( '?' ) === -1 ? '?' : '&';
+			var url = ROOT + 'wdcs/v1/products' + sep + 'category=' + encodeURIComponent( cat ) +
 				'&mode=' + encodeURIComponent( mode ) +
 				'&count=' + encodeURIComponent( count ) +
+				'&spacing=' + encodeURIComponent( spacing ) +
 				'&block=' + encodeURIComponent( block );
 
 			fetch( url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' } )

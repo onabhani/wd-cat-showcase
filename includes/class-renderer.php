@@ -84,6 +84,7 @@ final class Renderer {
 				'class'      => 'wdcs',
 				'id'         => $block_id,
 				'data-count' => (string) $count,
+				'data-spacing' => $spacing,
 			]
 		);
 

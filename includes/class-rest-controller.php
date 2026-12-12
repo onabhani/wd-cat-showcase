@@ -86,6 +86,7 @@ final class REST_Controller {
 		$count       = absint( $request->get_param( 'count' ) );
 		$count       = ( $count >= 1 && $count <= 24 ) ? $count : 4;
 		$block       = sanitize_html_class( (string) $request->get_param( 'block' ) );
+		$spacing     = Renderer::sanitize_spacing( $request->get_param( 'spacing' ) ?? '16' );
 
 		// Resolve to the current language's term (Polylang) — the front-end may
 		// post the term id it rendered, but be defensive on direct calls.
@@ -105,7 +106,7 @@ final class REST_Controller {
 		}
 
 		try {
-			$html = Renderer::render_grid_html( $category_id, $mode, $block, $count ?: 4 );
+			$html = Renderer::render_grid_html( $category_id, $mode, $block, $count ?: 4, $spacing );
 		} catch ( \Throwable $e ) {
 			$html = '';
 		}
