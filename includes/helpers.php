@@ -119,8 +119,9 @@ function product_ids_for_category( int $category_id, string $mode = 'random', in
 		),
 		'meta_query'          => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			array(
-				'key'   => '_stock_status',
-				'value' => 'instock',
+				'key'     => '_stock_status',
+				'value'   => array( 'instock', 'onbackorder' ),
+				'compare' => 'IN',
 			),
 		),
 	);
