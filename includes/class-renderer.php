@@ -60,9 +60,12 @@ final class Renderer {
 		$show_children          = (bool) ( $attributes['showChildren'] ?? true );
 		$show_parent_first      = (bool) ( $attributes['showParentAsFirstTab'] ?? true );
 		$parent_tab_label       = (string) ( $attributes['parentTabLabel'] ?? '' );
-		$block_id               = (string) ( $attributes['blockId'] ?? '' );
-		$count                  = max( 1, absint( $attributes['itemsPerPage'] ?? 4 ) );
-		$spacing                = (string) ( $attributes['spacing'] ?? '16' );
+		// blockId and spacing come from post content, so an author can set any
+		// string. They end up in an HTML id and in the wd/products attributes
+		// Woodmart prints into scoped CSS: keep them to safe characters.
+		$block_id               = sanitize_html_class( (string) ( $attributes['blockId'] ?? '' ) );
+		$count                  = min( 24, max( 1, absint( $attributes['itemsPerPage'] ?? 4 ) ) );
+		$spacing                = self::sanitize_spacing( $attributes['spacing'] ?? '16' );
 
 		if ( '' === $block_id ) {
 			$block_id = unique_block_id();
@@ -178,6 +181,20 @@ final class Renderer {
 	}
 
 	/**
+	 * Normalise the grid spacing attribute to a whole number of pixels (0-100).
+	 * Anything else falls back to the default 16.
+	 *
+	 * @param mixed $spacing Raw attribute value.
+	 */
+	public static function sanitize_spacing( $spacing ): string {
+		if ( ! is_scalar( $spacing ) || ! preg_match( '/^\d{1,3}$/', trim( (string) $spacing ) ) ) {
+			return '16';
+		}
+
+		return (string) min( 100, (int) trim( (string) $spacing ) );
+	}
+
+	/**
 	 * Build a wd/products block (fed by explicit product ids), run it through
 	 * do_blocks(), return the HTML. This is the SOLE source of product card
 	 * markup — we never emit our own.
@@ -200,7 +217,14 @@ final class Renderer {
 			return '';
 		}
 
-		$mode = ( 'best' === $mode ) ? 'best' : 'random';
+		$mode     = ( 'best' === $mode ) ? 'best' : 'random';
+		$block_id = sanitize_html_class( $block_id );
+		$spacing  = self::sanitize_spacing( $spacing );
+		$count    = min( 24, max( 1, $count ) );
+
+		if ( '' === $block_id ) {
+			$block_id = unique_block_id();
+		}
 		$ids  = product_ids_for_category( $category_id, $mode, $count );
 
 		if ( empty( $ids ) ) {
