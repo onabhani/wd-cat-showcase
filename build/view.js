@@ -83,6 +83,12 @@
 		var block = section.id || '';
 		var count   = parseInt( section.getAttribute( 'data-count' ) || '4', 10 ) || 4;
 		var spacing = section.getAttribute( 'data-spacing' ) || '16';
+		var select  = {};
+		try {
+			select = JSON.parse( section.getAttribute( 'data-select' ) || '{}' ) || {};
+		} catch ( err ) {
+			select = {};
+		}
 
 		nav.addEventListener( 'click', function ( e ) {
 			var chip = e.target.closest( '.wdcs__child' );
@@ -123,6 +129,10 @@
 				'&mode=' + encodeURIComponent( mode ) +
 				'&count=' + encodeURIComponent( count ) +
 				'&spacing=' + encodeURIComponent( spacing ) +
+				'&source=' + encodeURIComponent( select.productSource || 'bestselling' ) +
+				'&orderby=' + encodeURIComponent( select.orderby || 'popularity' ) +
+				'&order=' + encodeURIComponent( select.order || 'DESC' ) +
+				'&instock=' + ( select.hideOutOfStock === false ? '0' : '1' ) +
 				'&block=' + encodeURIComponent( block );
 
 			fetch( url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' } )

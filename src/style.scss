@@ -111,7 +111,8 @@
 	}
 
 	// Active sub-category tab: white chip, brand-orange outline + text.
-	&__child--active {
+	// Scoped under the nav + anchor so it outranks `.wdcs__children a` and its hover/focus.
+	.wdcs__children a.wdcs__child--active {
 		&,
 		&:hover,
 		&:focus-visible {

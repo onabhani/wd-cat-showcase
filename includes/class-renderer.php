@@ -16,6 +16,7 @@ namespace Hdqah\WDCS;
 use function Hdqah\WDCS\Helpers\get_product_category;
 use function Hdqah\WDCS\Helpers\unique_block_id;
 use function Hdqah\WDCS\Helpers\product_ids_for_category;
+use function Hdqah\WDCS\Helpers\selection_options;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -85,6 +86,7 @@ final class Renderer {
 				'id'         => $block_id,
 				'data-count' => (string) $count,
 				'data-spacing' => $spacing,
+				'data-select'  => (string) wp_json_encode( selection_options( $attributes ) ),
 			]
 		);
 
@@ -98,7 +100,7 @@ final class Renderer {
 			<?php endif; ?>
 
 			<div class="wdcs__products">
-				<?php echo self::render_grid_html( $category_id, 'random', $block_id, $count, $spacing ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- delegated to do_blocks(). ?>
+				<?php echo self::render_grid_html( $category_id, 'random', $block_id, $count, $spacing, $attributes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- delegated to do_blocks(). ?>
 			</div>
 		</section>
 		<?php
@@ -205,8 +207,9 @@ final class Renderer {
 	 * @param string $block_id    Showcase block id (for Woodmart scoping).
 	 * @param int    $count       Number of products.
 	 * @param string $spacing     Grid spacing px.
+	 * @param array  $selection   productSource / orderby / order / hideOutOfStock.
 	 */
-	public static function render_grid_html( int $category_id, string $mode, string $block_id, int $count, string $spacing = '16' ): string {
+	public static function render_grid_html( int $category_id, string $mode, string $block_id, int $count, string $spacing = '16', array $selection = array() ): string {
 		if ( ! Dependencies::has_woodmart_products_block() ) {
 			// Don't break the page for visitors; show a hint to admins only.
 			if ( current_user_can( 'edit_posts' ) ) {
@@ -226,7 +229,7 @@ final class Renderer {
 		if ( '' === $block_id ) {
 			$block_id = unique_block_id();
 		}
-		$ids  = product_ids_for_category( $category_id, $mode, $count );
+		$ids  = product_ids_for_category( $category_id, $mode, $count, $selection );
 
 		if ( empty( $ids ) ) {
 			return sprintf(

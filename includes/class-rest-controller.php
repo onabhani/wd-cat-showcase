@@ -87,6 +87,13 @@ final class REST_Controller {
 		$count       = ( $count >= 1 && $count <= 24 ) ? $count : 4;
 		$block       = sanitize_html_class( (string) $request->get_param( 'block' ) );
 		$spacing     = Renderer::sanitize_spacing( $request->get_param( 'spacing' ) ?? '16' );
+		$selection   = array(
+			'productSource'  => $request->get_param( 'source' ),
+			'orderby'        => $request->get_param( 'orderby' ),
+			'order'          => $request->get_param( 'order' ),
+			'hideOutOfStock' => $request->get_param( 'instock' ),
+		);
+		$selection   = array_filter( $selection, static function ( $v ) { return null !== $v; } ); // sanitized in selection_options().
 
 		// Resolve to the current language's term (Polylang) — the front-end may
 		// post the term id it rendered, but be defensive on direct calls.
@@ -106,7 +113,7 @@ final class REST_Controller {
 		}
 
 		try {
-			$html = Renderer::render_grid_html( $category_id, $mode, $block, $count ?: 4, $spacing );
+			$html = Renderer::render_grid_html( $category_id, $mode, $block, $count ?: 4, $spacing, $selection );
 		} catch ( \Throwable $e ) {
 			$html = '';
 		}

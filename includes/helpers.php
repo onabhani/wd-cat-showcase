@@ -47,12 +47,50 @@ function get_product_category( int $term_id ): ?\WP_Term {
  * picked sub-category shows the BEST sellers. Children are included, so e.g.
  * "Cat Food" also pulls from "Dry/Wet Cat Food". In-stock + catalog-visible only.
  *
- * @param int    $category_id product_cat term id.
- * @param string $mode        'random' (default) or 'best'.
- * @param int    $count       how many ids.
+ * The editor's product source / order-by / stock settings are applied by
+ * product_ids_for_category() below.
+ */
+
+/**
+ * Normalise the editor's product selection attributes to known values.
+ *
+ * @param array<string,mixed> $raw Block attributes or REST params.
+ * @return array{productSource:string,orderby:string,order:string,hideOutOfStock:bool}
+ */
+function selection_options( array $raw ): array {
+	$sources  = array( 'bestselling', 'recent_product', 'featured_product', 'sale_products' );
+	$orderbys = array( 'popularity', 'date', 'price', 'rating', 'menu_order', 'rand' );
+
+	$source  = (string) ( $raw['productSource'] ?? 'bestselling' );
+	$orderby = (string) ( $raw['orderby'] ?? 'popularity' );
+	$order   = strtoupper( (string) ( $raw['order'] ?? 'DESC' ) );
+	$instock = $raw['hideOutOfStock'] ?? true;
+
+	return array(
+		'productSource'  => in_array( $source, $sources, true ) ? $source : 'bestselling',
+		'orderby'        => in_array( $orderby, $orderbys, true ) ? $orderby : 'popularity',
+		'order'          => 'ASC' === $order ? 'ASC' : 'DESC',
+		'hideOutOfStock' => ! in_array( $instock, array( false, 0, '0', 'false' ), true ),
+	);
+}
+
+/**
+ * Pick product ids for a category.
+ *
+ * With the default selection (bestselling / popularity / in stock only) the
+ * mode decides the order: 'random' for the parent view, 'best' for a
+ * sub-category. A non-default product source or order-by from the editor
+ * overrides that.
+ *
+ * @param int                 $category_id Category term id.
+ * @param string              $mode        'random' | 'best'.
+ * @param int                 $count       Number of products.
+ * @param array<string,mixed> $options     Raw block attributes (see selection_options()).
  * @return int[]
  */
-function product_ids_for_category( int $category_id, string $mode = 'random', int $count = 4 ): array {
+function product_ids_for_category( int $category_id, string $mode = 'random', int $count = 4, array $options = array() ): array {
+	$options = selection_options( $options );
+
 	if ( $category_id <= 0 || $count <= 0 ) {
 		return array();
 	}
@@ -87,7 +125,45 @@ function product_ids_for_category( int $category_id, string $mode = 'random', in
 		),
 	);
 
-	if ( 'best' === $mode ) {
+	if ( ! $options['hideOutOfStock'] ) {
+		unset( $args['meta_query'] );
+	}
+
+	if ( 'featured_product' === $options['productSource'] ) {
+		$args['tax_query'][] = array(
+			'taxonomy' => 'product_visibility',
+			'field'    => 'name',
+			'terms'    => array( 'featured' ),
+		);
+	} elseif ( 'sale_products' === $options['productSource'] ) {
+		$on_sale = function_exists( 'wc_get_product_ids_on_sale' ) ? array_map( 'intval', wc_get_product_ids_on_sale() ) : array();
+		if ( empty( $on_sale ) ) {
+			return array();
+		}
+		$args['post__in'] = $on_sale;
+	}
+
+	$orderby = 'recent_product' === $options['productSource'] ? 'date' : $options['orderby'];
+	$order   = 'recent_product' === $options['productSource'] ? 'DESC' : $options['order'];
+
+	if ( 'popularity' !== $orderby ) {
+		$args['order'] = $order;
+		switch ( $orderby ) {
+			case 'price':
+				$args['meta_key'] = '_price'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				$args['orderby']  = 'meta_value_num';
+				break;
+			case 'rating':
+				$args['meta_key'] = '_wc_average_rating'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				$args['orderby']  = 'meta_value_num';
+				break;
+			case 'menu_order':
+				$args['orderby'] = 'menu_order title';
+				break;
+			default: // date, rand.
+				$args['orderby'] = $orderby;
+		}
+	} elseif ( 'best' === $mode ) {
 		$args['meta_key'] = 'total_sales'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		$args['orderby']  = 'meta_value_num';
 		$args['order']    = 'DESC';
