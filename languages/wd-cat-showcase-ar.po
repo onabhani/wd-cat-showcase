@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Woodmart Category Showcase 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+
+msgid "View all"
+msgstr "عرض الكل"
+
+msgid "Product subcategories"
+msgstr "الفئات الفرعية"
+
+msgid "Woodmart product block is not available. Activate the Woodmart theme to render products."
+msgstr "كتلة منتجات وودمارت غير متاحة. فعّل قالب وودمارت لعرض المنتجات."
+
+msgid "Select a product category in the block sidebar to render the showcase."
+msgstr "اختر فئة منتجات من إعدادات الكتلة لعرض العرض."

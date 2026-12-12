@@ -54,34 +54,87 @@
 	&__children {
 		display: flex;
 		flex-wrap: nowrap;
-		gap: 0.5rem;
+		gap: 0.625rem;
 		margin-block-end: 1.5rem;
 		overflow-x: auto;
-		scrollbar-width: thin;
-		padding-block: 0.25rem;
+		padding-block: 0.35rem;
 		-webkit-overflow-scrolling: touch;
+
+		// Hide the native scrollbar; scrollability is signalled by edge fades
+		// (toggled by view.js based on which side still has hidden chips).
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+
+		&::-webkit-scrollbar {
+			height: 0;
+			width: 0;
+			display: none;
+		}
+
+		// Edge-fade masks. Physical `to right` is fine because view.js computes
+		// the hidden side from child geometry (RTL-safe) and sets these classes.
+		&.wdcs--fade-l.wdcs--fade-r {
+			mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+			-webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+		}
+
+		&.wdcs--fade-l:not(.wdcs--fade-r) {
+			mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+			-webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 100%);
+		}
+
+		&.wdcs--fade-r:not(.wdcs--fade-l) {
+			mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+			-webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+		}
 
 		a {
 			flex-shrink: 0;
 			padding: 0.5rem 0.875rem;
+			background-color: #fff;
+			color: inherit;
+			cursor: pointer;
 			border: 1px solid rgba(0, 0, 0, 0.12);
 			border-radius: 999px;
 			text-decoration: none;
 			font-size: 0.875rem;
 			line-height: 1;
 			white-space: nowrap;
-			transition: background-color 0.15s ease, border-color 0.15s ease;
+			transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
 			&:hover,
 			&:focus-visible {
-				background-color: rgba(0, 0, 0, 0.04);
-				border-color: rgba(0, 0, 0, 0.25);
+				background-color: #fff;
+				border-color: rgba(0, 0, 0, 0.28);
 			}
+		}
+	}
+
+	// Active sub-category tab: white chip, brand-orange outline + text.
+	&__child--active {
+		&,
+		&:hover,
+		&:focus-visible {
+			background-color: #fff;
+			border-color: #ff6c00;
+			color: #ff6c00;
+			font-weight: 600;
 		}
 	}
 
 	&__products {
 		/* Container only — Woodmart owns the grid. */
+
+		&.wdcs--loading {
+			opacity: 0.5;
+			pointer-events: none;
+			transition: opacity 0.15s ease;
+		}
+	}
+
+	&__empty {
+		padding: 1rem;
+		opacity: 0.7;
 	}
 
 	&__admin-notice {
