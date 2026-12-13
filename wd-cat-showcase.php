@@ -3,7 +3,7 @@
  * Plugin Name:       Woodmart Category Showcase
  * Plugin URI:        https://github.com/onabhani/wd-cat-showcase
  * Description:       Dynamic Gutenberg block that displays a WooCommerce product category section (label, title, view-all, child category tabs, products grid) using Woodmart's native product block for the grid — so cards stay visually identical to the rest of the site.
- * Version:           0.1.0
+ * Version:           0.1.4
  * Requires at least: 6.4
  * Requires PHP:      8.2
  * Author:            Omar Alnabhani (hdqah)
@@ -20,7 +20,7 @@ declare( strict_types=1 );
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WDCS_VERSION', '0.1.0' );
+define( 'WDCS_VERSION', '0.1.4' );
 define( 'WDCS_FILE', __FILE__ );
 define( 'WDCS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WDCS_URL', plugin_dir_url( __FILE__ ) );

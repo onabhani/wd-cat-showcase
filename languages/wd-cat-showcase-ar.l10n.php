@@ -1,0 +1,2 @@
+<?php
+return ['domain'=>NULL,'plural-forms'=>NULL,'language'=>'ar','project-id-version'=>'Woodmart Category Showcase 0.1.0','pot-creation-date'=>'2026-06-23T00:35:19+00:00','po-revision-date'=>'2026-06-23T00:35:19+00:00','messages'=>['View all'=>'عرض الكل','Product subcategories'=>'الفئات الفرعية','Woodmart product block is not available. Activate the Woodmart theme to render products.'=>'كتلة منتجات وودمارت غير متاحة. فعّل قالب وودمارت لعرض المنتجات.','Select a product category in the block sidebar to render the showcase.'=>'اختر فئة منتجات من إعدادات الكتلة لعرض العرض.']];
